@@ -653,7 +653,7 @@ a:active {
 
 /* ---------- singleton cards: poster on top, info stacked below ----------
    Everything inside the info block is sized in em, so --fs (set by Catalog
-   from the card width) scales the whole block at once. The block takes the
+   from the container width) scales the whole block at once. The block takes the
    height its text needs; cards on the same row stretch to the tallest one,
    with the slack sitting between the director and the bottom row so the
    runtime, views and rating line up across the row. */
@@ -723,9 +723,10 @@ a:active {
     min-width: 0;
 }
 
+/* the director is to the title what it is on the row cards (1rem to 1.2rem) */
 .catalog__item__info--vertical .director {
     font-weight: 700;
-    font-size: .96em;
+    font-size: .875em;
     line-height: 1.15;
     overflow-wrap: break-word;
 }

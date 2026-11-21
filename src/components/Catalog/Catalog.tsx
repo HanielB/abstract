@@ -12,12 +12,16 @@ import { Movie, DiaryEntry, getMovies } from "../../services/movies.service";
 
 // vertical (singleton) cards: the card width a 13px info block is tuned for
 const REF_CARD_WIDTH = 29 * 13;
-// the type never gets smaller than it is at this many cards per row (one on a
-// phone, three elsewhere; the breakpoint is Catalog.css's): narrower cards keep
-// that size and wrap instead, so a dense grid stays as readable as a sparse one
+// whatever the row size, the type is the size it has at this many cards per
+// row (one on a phone, four elsewhere; the breakpoint is Catalog.css's): wider
+// cards don't need bigger type, and narrower ones keep it, which on a laptop
+// still fits runtime, views and rating on one line at ten across
 const MOBILE_MAX_WIDTH = 540;
 const REF_CARDS_MOBILE = 1;
-const REF_CARDS_DESKTOP = 3;
+const REF_CARDS_DESKTOP = 4;
+// floor for windows just past the phone breakpoint, where a quarter of the
+// width would make the type unreadable
+const MIN_FS = 11;
 
 export const Catalog = () => {
   const { master, movies, start, loading, selected, posterOnly, cardsPerRow,
@@ -49,14 +53,12 @@ export const Catalog = () => {
 
   const cardWidthPercent = 100 / cardsPerRow;
   const cardWidth = containerWidth > 0 ? Math.floor(containerWidth / cardsPerRow) : 460;
-  // like the row cards' zoom, the vertical cards' type follows the card width,
-  // but only down to the width of a reference card: past that the cards get
-  // narrower and the type stays put
+  // the vertical cards' type follows the width of a reference card, not of the
+  // actual ones: it scales with the window but stays put across row sizes
   const refCards = window.matchMedia(`(max-width: ${MOBILE_MAX_WIDTH}px)`).matches
                  ? REF_CARDS_MOBILE : REF_CARDS_DESKTOP;
-  const refCardWidth = containerWidth > 0
-                     ? Math.floor(containerWidth / Math.min(cardsPerRow, refCards)) : 460;
-  const baseFs = 13 * refCardWidth / REF_CARD_WIDTH;
+  const refCardWidth = containerWidth > 0 ? Math.floor(containerWidth / refCards) : 460;
+  const baseFs = Math.max(MIN_FS, 13 * refCardWidth / REF_CARD_WIDTH);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {

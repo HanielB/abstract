@@ -251,7 +251,7 @@ function filterDiary(watchedDate : string, watchedLoc: string, movieRating : num
       return false;
     }
   }
-  if (!isRegexAll(loc) && !loc.test(watchedLoc))
+  if (!isRegexAll(loc) && !loc.test(fold(watchedLoc)))
   {
     return false;
   }
@@ -263,7 +263,7 @@ function filterDiary(watchedDate : string, watchedLoc: string, movieRating : num
     return false;
   }
   if (tags.length > 0
-      && !tags.every((tagRegex) => movieTags.some((tag) => tagRegex.test(tag))))
+      && !tags.every((tagRegex) => movieTags.some((tag) => tagRegex.test(fold(tag)))))
   {
     return false;
   }
@@ -273,6 +273,25 @@ function filterDiary(watchedDate : string, watchedLoc: string, movieRating : num
 function isRegexAll(regex: RegExp)
 {
   return regex.toString() === (new RegExp(/.*/, 'i')).toString();
+}
+
+// Letters NFD leaves whole, mapped as unidecode (process.py) does.
+const foldExtra : { [c: string]: string } = {
+  "ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D",
+  "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE", "ß": "ss", "ı": "i",
+};
+
+// Strip diacritics so searching "carvao" finds "carvão" and vice versa. Both
+// the search patterns and the fields they are tested against are folded.
+export function fold(s : string) : string
+{
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[øØłŁđĐæÆœŒßı]/g, (c) => foldExtra[c]);
+}
+
+function searchRegex(pattern : string) : RegExp
+{
+  return new RegExp(pattern !== "" ? fold(pattern) : /.*/, 'i');
 }
 
 function filterStatic(movie : any, title : RegExp, year: number[],
@@ -285,23 +304,23 @@ function filterStatic(movie : any, title : RegExp, year: number[],
   {
     return false;
   }
-  if (!title.test(movie.title)
+  if (!title.test(fold(movie.title))
       || (!isRegexAll(director) &&
           (movie.directors.length === 0
-           || !movie.directors.some((dirName) => director.test(dirName))))
+           || !movie.directors.some((dirName) => director.test(fold(dirName)))))
       || (!isRegexAll(writer) &&
           (movie.writers.length === 0
-           || !movie.writers.some((writerInfo) => writer.test(writerInfo.name))))
+           || !movie.writers.some((writerInfo) => writer.test(fold(writerInfo.name)))))
       || (!isRegexAll(actor) &&
           (movie.actors.length === 0
-           || !movie.actors.some((actorInfo) => actor.test(actorInfo.name))))
+           || !movie.actors.some((actorInfo) => actor.test(fold(actorInfo.name)))))
       || (!isRegexAll(genre) &&
           (movie.genres.length === 0
-           || !movie.genres.some((genreName) => genre.test(genreName))))
-      || (!isRegexAll(country) && !country.test(movie.countries))
+           || !movie.genres.some((genreName) => genre.test(fold(genreName)))))
+      || (!isRegexAll(country) && !country.test(fold(movie.countries)))
       || (!isRegexAll(studio) &&
           (movie.studios.length === 0
-           || !movie.studios.some((studioName) => studio.test(studioName))))
+           || !movie.studios.some((studioName) => studio.test(fold(studioName)))))
      )
   {
     return false;
@@ -315,7 +334,7 @@ function filterStatic(movie : any, title : RegExp, year: number[],
     return false;
   }
   if (!isRegexAll(collectionName) &&
-      (!movie.collection.name || !collectionName.test(movie.collection.name)))
+      (!movie.collection.name || !collectionName.test(fold(movie.collection.name))))
   {
     return false;
   }
@@ -511,12 +530,12 @@ function filterMovies(master : any, title: string, year: string, date: string,
 Promise<Movie[]> {
   var movies : Movie[] = [];
   // create regex ignoring case
-  const directorRegex = new RegExp(director !== "" ? director : /.*/, 'i');
-  const writerRegex = new RegExp(writer !== "" ? writer : /.*/, 'i');
-  const actorRegex = new RegExp(actor !== "" ? actor : /.*/, 'i');
-  const genreRegex = new RegExp(genre !== "" ? genre : /.*/, 'i');
-  const countryRegex = new RegExp(country !== "" ? country : /.*/, 'i');
-  const studioRegex = new RegExp(studio !== "" ? studio : /.*/, 'i');
+  const directorRegex = searchRegex(director);
+  const writerRegex = searchRegex(writer);
+  const actorRegex = searchRegex(actor);
+  const genreRegex = searchRegex(genre);
+  const countryRegex = searchRegex(country);
+  const studioRegex = searchRegex(studio);
 
   // title may contain collection info
   var titleRegex : RegExp;
@@ -524,12 +543,12 @@ Promise<Movie[]> {
   if (title.includes(";"))
   {
     var titleSplit = title.split(";");
-    titleRegex = new RegExp(titleSplit[0] !== "" ? titleSplit[0] : /.*/, 'i');
-    collectionRegex = new RegExp(titleSplit[1] !== "" ? titleSplit[1] : /.*/, 'i');
+    titleRegex = searchRegex(titleSplit[0]);
+    collectionRegex = searchRegex(titleSplit[1]);
   }
   else
   {
-    titleRegex = new RegExp(title !== "" ? title : /.*/, 'i');
+    titleRegex = searchRegex(title);
     collectionRegex = new RegExp(/.*/, 'i');
   }
 
@@ -540,7 +559,7 @@ Promise<Movie[]> {
     const allTags = tags.split(";");
     for (let i = 0; i < allTags.length; i++)
     {
-      tagsRegexes.push(new RegExp(allTags[i], 'i'))
+      tagsRegexes.push(searchRegex(allTags[i]))
     }
   }
 
@@ -585,7 +604,7 @@ Promise<Movie[]> {
   {
     var dateSplit = date.split(";");
     date = dateSplit[0] !== "" ? dateSplit[0] : "";
-    locRegex = new RegExp(dateSplit[1] !== "" ? dateSplit[1] : /.*/, 'i');
+    locRegex = searchRegex(dateSplit[1]);
   }
   else
   {

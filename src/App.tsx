@@ -4,7 +4,7 @@ import { Search } from "./components/Search/Search";
 import { Catalog } from "./components/Catalog/Catalog";
 import ResultsChart from "./components/ResultsChart/ResultsChart";
 import HomeChart from "./components/HomeChart/HomeChart";
-import { Movie, convertMovie, getMovies, getMoviesFromIds } from "./services/movies.service";
+import { Movie, convertMovie, fold, getMovies, getMoviesFromIds } from "./services/movies.service";
 import { MoviesContext } from "./services/context";
 
 interface ListEntry { file: string; title: string; count: number; preview: number[]; tags?: string[]; }
@@ -110,8 +110,8 @@ function ListsPopup({ master, onClose }: { master: any[]; onClose: () => void })
 
   const [collapsedCats, setCollapsedCats] = useState<Set<string>>(new Set(COLLAPSED_BY_DEFAULT));
 
-  const needle = titleFilter.trim().toLowerCase();
-  const filtered = needle ? lists.filter(e => e.title.toLowerCase().includes(needle)) : lists;
+  const needle = fold(titleFilter.trim().toLowerCase());
+  const filtered = needle ? lists.filter(e => fold(e.title.toLowerCase()).includes(needle)) : lists;
 
   const grouped = new Map<string, ListEntry[]>();
   for (const entry of filtered) {

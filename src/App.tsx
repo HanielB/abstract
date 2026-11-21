@@ -9,6 +9,13 @@ import { MoviesContext } from "./services/context";
 
 interface ListEntry { file: string; title: string; count: number; preview: number[]; tags?: string[]; }
 
+// The app's own directory, which the data files are fetched from instead of
+// relative to the page: `npm start` opens /filminhos with no trailing slash,
+// against which "master.zip" resolves to /master.zip, and the dev server
+// answers that with index.html. Only PUBLIC_URL's path is kept: in a build
+// it's the absolute homepage URL, which may not be the host serving the page.
+const BASE = new URL((process.env.PUBLIC_URL || "") + "/", window.location.href).pathname;
+
 const CAT_BEST_OF       = "Best of";
 const CAT_TOPNEW        = "Best first watched (newer)";
 const CAT_HONORABLE     = "Honorable mentions";
@@ -77,7 +84,7 @@ function ListsPopup({ master, onClose }: { master: any[]; onClose: () => void })
   const [lists, setLists] = useState<ListEntry[]>([]);
   const [titleFilter, setTitleFilter] = useState("");
   useEffect(() => {
-    fetch("./lists/index.json")
+    fetch(BASE + "lists/index.json")
       .then(res => res.json())
       .then((data: ListEntry[]) => setLists(data))
       .catch(() => {});
@@ -263,7 +270,7 @@ function App() {
 
     const JSZip = require('jszip');
 
-    var init = src ? src : "master.zip";
+    var init = src ? src : BASE + "master.zip";
 
     fetch(init)
       .then((response) => response.arrayBuffer())
@@ -361,7 +368,7 @@ function App() {
 
         if (list)
           {
-          fetch("./lists/" + list + ".json",
+          fetch(BASE + "lists/" + list + ".json",
           { method: 'get',
             headers: {
               'content-type': 'text/csv;charset=UTF-8',

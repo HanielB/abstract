@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 60 300 522" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Handle grip -->
+  <rect x="169.5" y="74.5" width="136" height="25" rx="4"/>
+  <!-- Handle posts -->
+  <line x1="195" y1="100" x2="195" y2="211" stroke-linecap="butt"/>
+  <line x1="280" y1="100" x2="280" y2="211" stroke-linecap="butt"/>
+  <!-- Wheels -->
+  <rect x="144.5" y="543" width="33" height="26" rx="2"/>
+  <rect x="297.5" y="543" width="33" height="26" rx="2"/>
+  <!-- Body -->
+  <rect x="101.5" y="211" width="272.5" height="332" rx="26"/>
+  <!-- Ribs -->
+  <line x1="169" y1="262" x2="169" y2="492"/>
+  <line x1="237.5" y1="245" x2="237.5" y2="509"/>
+  <line x1="306" y1="262" x2="306" y2="492"/>
+</svg>

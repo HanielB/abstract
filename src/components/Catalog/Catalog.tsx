@@ -6,8 +6,36 @@ import rewatchImg from "./two-circular-arrows.png";
 import watchlistImg from "./not-watched.png";
 import downloadImg from "./download.png";
 import cinemaImg from "./cinema.svg";
+import travelImg from "./travel.svg";
+import laptopImg from "./laptop.svg";
+import dozedOffImg from "./dozed-off.svg";
 import { MoviesContext } from "../../services/context";
 import { Movie, DiaryEntry, getMovies } from "../../services/movies.service";
+
+// tags shown as an icon instead of a tag pill, in display order (rewatch, not
+// a tag, comes after them); each icon's class is `${where}${Tag}`, e.g.
+// cardTravel, diaryPopupDozedOff
+const TAG_ICONS: [string, string][] = [
+  ["travel", travelImg], ["cinema", cinemaImg], ["laptop", laptopImg], ["dozed-off", dozedOffImg]];
+const hasIconTag = (tags?: string[]) => TAG_ICONS.some(([tag]) => tags?.includes(tag));
+const tagIcons = (tags: string[] | undefined, where: "card" | "diaryPopup") =>
+  TAG_ICONS.filter(([tag]) => tags?.includes(tag)).map(([tag, img]) =>
+    <img key={tag} src={img} className={where + tag.replace(/(^|-)(.)/g, (_, __, c) => c.toUpperCase())} alt={tag} />);
+
+// cheatsheet popped up when hovering any of a card's icons
+const ICON_LEGEND: [string, string][] = [
+  [travelImg, "Traveling"],
+  [cinemaImg, "In a cinema"],
+  [laptopImg, "On a laptop"],
+  [dozedOffImg, "Dozed off"],
+  [rewatchImg, "Rewatch"],
+  [watchlistImg, "In the watchlist"],
+];
+const iconLegend =
+  <div className="iconLegend">
+    {ICON_LEGEND.map(([img, label]) =>
+      <div className="iconLegendEntry" key={label}><img src={img} alt="" />{label}</div>)}
+  </div>;
 
 
 // vertical (singleton) cards: the card width a 13px info block is tuned for
@@ -353,7 +381,7 @@ export const Catalog = () => {
                           </span>
                           <span className="diaryPopupRating">{entry.rating}</span>
                           <span className="diaryPopupLocation">{entry.location}</span>
-                          {entry.tags && entry.tags.includes("cinema") && <img src={cinemaImg} className="diaryPopupCinema" alt="cinema" />}
+                          {tagIcons(entry.tags, "diaryPopup")}
                         </div>
                       ))}
                     </div>
@@ -424,7 +452,7 @@ export const Catalog = () => {
           {movie.collectionName}
         </span>
         : (movie.tags)?
-        movie.tags.filter((tag) => tag !== "cinema").map((tag) => (
+        movie.tags.filter((tag) => !TAG_ICONS.some(([t]) => t === tag)).map((tag) => (
           <span className="tag"
                 onClick={(e) => getTag(tag)}>
             {tag}
@@ -484,7 +512,7 @@ export const Catalog = () => {
                   </span>
                   <span className="diaryPopupRating">{entry.rating}</span>
                   <span className="diaryPopupLocation">{entry.location}</span>
-                  {entry.tags && entry.tags.includes("cinema") && <img src={cinemaImg} className="diaryPopupCinema" alt="cinema" />}
+                  {tagIcons(entry.tags, "diaryPopup")}
                 </div>
               ))}
             </div>
@@ -493,13 +521,15 @@ export const Catalog = () => {
       }
       {movie.watchlist &&
         <span className="rewatch">
-          <img src={watchlistImg} />
+          <img src={watchlistImg} alt="watchlist" />
+          {iconLegend}
         </span>
       }
-      {(movie.rewatch || (movie.tags && movie.tags.includes("cinema"))) && movie.views === undefined &&
+      {(movie.rewatch || hasIconTag(movie.tags)) && movie.views === undefined &&
         <span className="rewatch">
-          {movie.rewatch && <img src={rewatchImg} />}
-          {movie.tags && movie.tags.includes("cinema") && <img src={cinemaImg} className="cardCinema" alt="cinema" />}
+          {tagIcons(movie.tags, "card")}
+          {movie.rewatch && <img src={rewatchImg} alt="rewatch" />}
+          {iconLegend}
         </span>
       }
     </div>
@@ -551,7 +581,7 @@ export const Catalog = () => {
                         </span>
                         <span className="diaryPopupRating">{entry.rating}</span>
                         <span className="diaryPopupLocation">{entry.location}</span>
-                        {entry.tags && entry.tags.includes("cinema") && <img src={cinemaImg} className="diaryPopupCinema" alt="cinema" />}
+                        {tagIcons(entry.tags, "diaryPopup")}
                       </div>
                     ))}
                   </div>

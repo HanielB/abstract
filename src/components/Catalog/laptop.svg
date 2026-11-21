@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 19 128 100" fill="currentColor" fill-rule="evenodd">
+  <!-- Lid + base, with the screen and the trackpad cut out -->
+  <path d="M30.8 80.4V21.1Q30.8 19.1 32.8 19.1H131.2Q133.2 19.1 133.2 21.1V80.4
+           L145.85 111.6V117.35Q145.85 118.85 144.35 118.85H19.65Q18.15 118.85 18.15 117.35V111.6Z
+           M39.25 26.5H124.75V76.4H39.25Z
+           M72.1 101.45H91.9L94.2 109.6H69.8Z"/>
+</svg>

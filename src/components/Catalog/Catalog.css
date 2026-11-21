@@ -412,6 +412,57 @@ a:active {
     opacity: 0.7;
 }
 
+.cardTravel {
+    height: 20px;
+    opacity: 0.7;
+}
+
+.cardLaptop {
+    height: 16px;
+    opacity: 0.7;
+}
+
+.cardDozedOff {
+    height: 22px;
+    opacity: 0.7;
+}
+
+/* icon cheatsheet: hovering any icon of a card shows what each one means */
+.iconLegend {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    background-color: #1a1a1a;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 6px 0;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.rewatch img:hover ~ .iconLegend {
+    display: block;
+}
+
+.iconLegendEntry {
+    display: flex;
+    align-items: center;
+    column-gap: .6rem;
+    padding: 3px 12px;
+    font-size: .8rem;
+    color: #ccc;
+}
+
+.rewatch .iconLegendEntry img {
+    width: 18px;
+    height: 16px;
+    object-fit: contain;
+    opacity: 0.8;
+    filter: invert(1);
+}
+
 .floatingNumber{
     font-size: .86rem;
     /* font-weight:bold; */
@@ -482,6 +533,24 @@ a:active {
 .diaryPopupCinema {
     width: 16px;
     height: 12px;
+    opacity: 0.6;
+    filter: invert(1);
+}
+
+.diaryPopupTravel {
+    height: 13px;
+    opacity: 0.6;
+    filter: invert(1);
+}
+
+.diaryPopupLaptop {
+    height: 11px;
+    opacity: 0.6;
+    filter: invert(1);
+}
+
+.diaryPopupDozedOff {
+    height: 14px;
     opacity: 0.6;
     filter: invert(1);
 }

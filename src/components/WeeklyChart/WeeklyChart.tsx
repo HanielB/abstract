@@ -14,7 +14,6 @@ import "./WeeklyChart.css";
 ChartJS.register(LineElement, PointElement, CategoryScale, LinearScale, Tooltip);
 
 const FIRST_YEAR = 2017;
-const MAX = 4;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -24,10 +23,15 @@ const FONT = "Inter, system-ui, sans-serif";
 
 // The site's palette: the header gold, then Letterboxd's blue and orange, and a
 // magenta in place of Letterboxd's green, which protanopes can't tell from the
-// gold. The panel is the #14181c of the lists popup. Canvas colors must be hex:
-// it can't read the card's CSS variables.
+// gold. Six more slots follow, one per year; ordered so neighboring slots stay
+// apart under color blindness, though with all ten on screen some pairs get
+// close. The panel is the #14181c of the lists popup. Canvas colors must be hex: it can't read
+// the card's CSS variables.
 const T = {
-  pal: ["#f5cc5b", "#40bcf4", "#ff8000", "#e24d8b"],
+  pal: [
+    "#f5cc5b", "#40bcf4", "#ff8000", "#e24d8b", "#6c7bff",
+    "#6fdba0", "#c06ee0", "#c2733d", "#ff9ecb", "#0aac23",
+  ],
   lo: "#445566",
   grid: "#232b33",
   tick: "#8899aa",
@@ -183,7 +187,6 @@ export default function WeeklyChart() {
   const [gran, setGran] = useState<Gran>("week");
   // year -> palette slot; undefined until touched, meaning "latest year in slot 0".
   const [slots, setSlots] = useState<Record<string, number> | undefined>(undefined);
-  const [hint, setHint] = useState("");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [pinIdx, setPinIdx] = useState<number | null>(null);
   const [zoom, setZoom] = useState<[number, number] | null>(null);
@@ -241,19 +244,14 @@ export default function WeeklyChart() {
   const sel = Y.filter((y) => slot[y] != null);
   const raw = D[gran][mode];
 
+  // A year takes the lowest free color slot and keeps it until it's turned off.
   function toggle(y: string) {
-    setHint("");
     const next = { ...slot };
     if (next[y] != null) {
       delete next[y];
     } else {
       const used = Object.values(next);
-      const free = [0, 1, 2, 3].find((s) => !used.includes(s));
-      if (free == null) {
-        setHint(`Up to ${MAX} years at once. Tap one to remove it first.`);
-        return;
-      }
-      next[y] = free;
+      next[y] = T.pal.findIndex((_, s) => !used.includes(s));
     }
     setSlots(next);
   }
@@ -502,10 +500,7 @@ export default function WeeklyChart() {
         )}
         <button
           className="wk-seg"
-          onClick={() => {
-            setSlots({});
-            setHint("");
-          }}
+          onClick={() => setSlots({})}
         >
           Clear
         </button>
@@ -521,7 +516,6 @@ export default function WeeklyChart() {
           );
         })}
       </div>
-      <div className="wk-hint">{hint}</div>
       <div className="wk-read">
         <div className="wk-read-head">{head}</div>
         {items}

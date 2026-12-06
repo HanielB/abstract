@@ -4,6 +4,7 @@ import { Search } from "./components/Search/Search";
 import { Catalog } from "./components/Catalog/Catalog";
 import ResultsChart from "./components/ResultsChart/ResultsChart";
 import HomeChart from "./components/HomeChart/HomeChart";
+import WeeklyChart from "./components/WeeklyChart/WeeklyChart";
 import { Movie, convertMovie, fold, getMovies, getMoviesFromIds } from "./services/movies.service";
 import { MoviesContext } from "./services/context";
 
@@ -580,6 +581,8 @@ function App() {
            </div>
            <h2 className="header__title">Films per year</h2>
            <HomeChart />
+           <h2 className="header__title">Films through the year, cumulative</h2>
+           <WeeklyChart />
            </div>
          :<div></div>}
         {showLists && <ListsPopup master={master} onClose={() => setShowLists(false)} />}
